@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171526">
+<title>Wink Murder — Role Gacha</title>
+<style>
+:root{color-scheme:dark;--bg:#11101c;--panel:#1d1b2d;--panel2:#26233a;--text:#f7f4ff;--muted:#aaa5bf;--pink:#ff6fae;--purple:#9d8cff;--line:#39354f}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#39305a 0%,transparent 55%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:24px 16px calc(30px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:auto}.eyebrow{text-align:center;color:var(--pink);font-size:.75rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;margin:8px 0}
+h1{text-align:center;font-size:clamp(2rem,9vw,3.3rem);line-height:1.05;margin:8px 0}h1 span{color:var(--pink)}.sub{text-align:center;color:var(--muted);margin:12px auto 26px;max-width:360px;line-height:1.5}
+.panel{background:rgba(29,27,45,.94);border:1px solid var(--line);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 14px 40px #0003}
+label,.label{display:block;font-size:.9rem;font-weight:700;margin-bottom:10px}.number-row{display:flex;align-items:center;gap:12px}
+input[type=number]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px;color:white;font-size:1.1rem;outline:none}
+input:focus{border-color:var(--purple)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:14px;background:var(--panel2);border-radius:14px}
+.toggle small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+.switch{position:relative;width:52px;height:30px;flex:none}.switch input{opacity:0;width:0;height:0}.track{position:absolute;inset:0;border-radius:30px;background:#514d62;transition:.2s}.track:before{content:"";position:absolute;width:22px;height:22px;left:4px;top:4px;border-radius:50%;background:white;transition:.2s}.switch input:checked+.track{background:var(--purple)}.switch input:checked+.track:before{transform:translateX(22px)}
+button{border:0;border-radius:14px;padding:15px 18px;font-weight:800;font-size:1rem;cursor:pointer;width:100%;color:#171322;background:linear-gradient(100deg,#ff80b7,#b09bff);box-shadow:0 7px 22px #9d8cff30}
+button:active{transform:scale(.985)}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.hint{color:var(--muted);font-size:.82rem;line-height:1.5;margin:12px 2px 0}
+.hidden{display:none!important}.section-title{font-size:1.15rem;margin:0 0 5px}.countline{color:var(--muted);font-size:.85rem;margin:0 0 18px}
+.role-card{min-height:220px;border-radius:22px;padding:24px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#302847,#211e34);border:1px solid #55466f}
+.role-icon{font-size:3.4rem;margin-bottom:12px}.role-name{font-size:2rem;font-weight:900;margin:0}.role-desc{color:#d2cde0;line-height:1.5;max-width:290px;margin:10px auto 0}
+.role-card.murder{background:linear-gradient(145deg,#51283f,#251c34);border-color:#9b456f}.role-card.detective{background:linear-gradient(145deg,#283e59,#211e34);border-color:#557ba9}.role-card.civil{background:linear-gradient(145deg,#294b45,#211e34);border-color:#4c8d7d}
+.progress{height:7px;background:#39354b;border-radius:9px;overflow:hidden;margin:16px 0}.progress>div{height:100%;background:linear-gradient(90deg,var(--pink),var(--purple));width:0;transition:width .2s}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.rules{font-size:.88rem;color:var(--muted);line-height:1.6;padding-left:20px;margin-bottom:0}
+.footer{text-align:center;color:#77728d;font-size:.75rem;margin-top:24px}
+@media(max-width:380px){body{padding-left:12px;padding-right:12px}.panel{padding:16px}.actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">A secret-role party game</div>
+  <h1>WINK <span>MURDER</span></h1>
+  <p class="sub">One group. One hidden murderer. Can the detective figure it out?</p>
+  <section class="panel" id="setup">
+    <label for="players">How many people are playing?</label>
+    <div class="number-row"><input id="players" type="number" min="3" max="30" value="6" inputmode="numeric"></div>
+    <div class="toggle">
+      <div><strong>Include a detective?</strong><small id="detectiveHint">One player gets the detective role.</small></div>
+      <label class="switch" aria-label="Include detective"><input id="detective" type="checkbox" checked><span class="track"></span></label>
+    </div>
+    <p class="hint">Roles are randomized: 1 Murderer, optionally 1 Detective, and everyone else is a Civilian.</p>
+    <button id="start" style="margin-top:18px">✨ Shuffle &amp; deal roles</button>
+    <p class="hint" id="error" role="alert"></p>
+  </section>
+  <section class="panel hidden" id="game">
+    <h2 class="section-title">Your secret role</h2>
+    <p class="countline" id="playerCount">Player 1 of 6</p>
+    <div class="role-card" id="roleCard">
+      <div class="role-icon" id="roleIcon">🎭</div><p class="role-name" id="roleName">Ready?</p>
+      <p class="role-desc" id="roleDesc">Pass the phone to the player, then reveal their role.</p>
+    </div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <button id="reveal">Reveal my role</button>
+    <div class="actions hidden" id="nextActions"><button class="secondary" id="hide">Hide role</button><button id="next">Next player →</button></div>
+  </section>
+  <section class="panel hidden" id="done">
+    <div style="text-align:center;font-size:2.5rem">🕵️‍♀️</div><h2 class="section-title" style="text-align:center">All roles dealt!</h2>
+    <p class="hint" style="text-align:center">Everyone has seen their secret role. Put your phones away and start the game.</p><button id="again">Start a new round</button>
+  </section>
+  <section class="panel"><h2 class="section-title">How to play</h2><ol class="rules">
+    <li>Everyone secretly checks their role, one at a time.</li><li>The Murderer secretly winks at other players to eliminate them from the round (keep it playful—no touching).</li>
+    <li>Civilians watch carefully and try to work out who the Murderer is.</li><li>If enabled, the Detective can make a guess. Agree on how many guesses before starting.</li>
+    <li>The group wins by identifying the Murderer; the Murderer wins if they remain undiscovered until the agreed end.</li>
+  </ol></section>
+  <p class="footer">WINK MURDER · ROLE GACHA</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let roles=[],index=0,revealed=false;
+const roleInfo={Murderer:{icon:"😉",desc:"You are the Murderer. Secretly wink at players to get them out. Don't let the group discover you.",cls:"murder"},Detective:{icon:"🕵️",desc:"You are the Detective. Watch everyone carefully and try to identify the Murderer.",cls:"detective"},Civilian:{icon:"👤",desc:"You are a Civilian. Stay alert, watch for suspicious winks, and help find the Murderer.",cls:"civil"}};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function begin(){const n=Number($("players").value),hasDetective=$("detective").checked;if(!Number.isInteger(n)||n<3||n>30){$("error").textContent="Please choose between 3 and 30 players.";return}$("error").textContent="";roles=Array(n-1-(hasDetective?1:0)).fill("Civilian");roles.push("Murderer");if(hasDetective)roles.push("Detective");shuffle(roles);index=0;revealed=false;$("setup").classList.add("hidden");$("done").classList.add("hidden");$("game").classList.remove("hidden");showPlayer()}
+function showPlayer(){revealed=false;$("playerCount").textContent=`Player ${index+1} of ${roles.length}`;$("roleCard").className="role-card";$("roleIcon").textContent="🎭";$("roleName").textContent="Ready?";$("roleDesc").textContent="Make sure only this player can see the screen, then reveal their role.";$("progressBar").style.width=`${index/roles.length*100}%`;$("reveal").classList.remove("hidden");$("nextActions").classList.add("hidden")}
+function reveal(){const role=roles[index],info=roleInfo[role];revealed=true;$("roleCard").className=`role-card ${info.cls}`;$("roleIcon").textContent=info.icon;$("roleName").textContent=role;$("roleDesc").textContent=info.desc;$("progressBar").style.width=`${(index+1)/roles.length*100}%`;$("reveal").classList.add("hidden");$("nextActions").classList.remove("hidden");$("next").textContent=index===roles.length-1?"Finish round setup ✓":"Next player →"}
+function hideRole(){showPlayer()}
+function nextPlayer(){if(!revealed)return;if(index<roles.length-1){index++;showPlayer()}else{$("game").classList.add("hidden");$("done").classList.remove("hidden")}}
+$("start").addEventListener("click",begin);$("reveal").addEventListener("click",reveal);$("hide").addEventListener("click",hideRole);$("next").addEventListener("click",nextPlayer);$("again").addEventListener("click",()=>{$("done").classList.add("hidden");$("setup").classList.remove("hidden")});$("detective").addEventListener("change",e=>$("detectiveHint").textContent=e.target.checked?"One player gets the detective role.":"No detective this round.");
+</script>
+</body>
+</html>
